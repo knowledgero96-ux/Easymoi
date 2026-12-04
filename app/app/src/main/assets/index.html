@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Moi</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#172554}
+h2{text-align:center;color:#075985}
+.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #ddd}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#0284c7;color:white;border:0;font-weight:bold}
+.delete{background:#dc2626;padding:7px}
+.total{font-size:22px;font-weight:bold;color:#15803d}
+.entry{border-bottom:1px solid #ddd;padding:10px 0}
+</style>
+</head>
+<body>
+
+<h2>Easy Moi / எளிய மொய்</h2>
+
+<div class="card">
+  <div>மொத்த வரவு / Total Collection</div>
+  <div class="total" id="total">₹0</div>
+  <div id="count">Entries: 0</div>
+</div>
+
+<div class="card">
+  <h3>புதிய பதிவு / New Entry</h3>
+  <input id="person" placeholder="பெயர் / Name">
+  <input id="event" placeholder="நிகழ்ச்சி / Event">
+  <input id="amount" type="number" min="1" placeholder="தொகை / Amount ₹">
+  <input id="date" type="date">
+  <button onclick="addEntry()">சேமி / Save Entry</button>
+</div>
+
+<div class="card">
+  <h3>பதிவுகள் / Records</h3>
+  <input id="search" placeholder="பெயரை தேடு / Search name" oninput="render()">
+  <div id="records"></div>
+</div>
+
+<script>
+let entries = [];
+
+try {
+  entries = JSON.parse(localStorage.getItem("easyMoiEntries") || "[]");
+  if (!Array.isArray(entries)) entries = [];
+} catch(e) {
+  entries = [];
+}
+
+function save() {
+  localStorage.setItem("easyMoiEntries", JSON.stringify(entries));
+}
+
+function addEntry() {
+  const person = document.getElementById("person").value.trim();
+  const event = document.getElementById("event").value.trim();
+  const amount = Number(document.getElementById("amount").value);
+  const date = document.getElementById("date").value;
+
+  if (!person || !amount || amount <= 0) {
+    alert("பெயர் மற்றும் சரியான தொகையை உள்ளிடவும்");
+    return;
+  }
+
+  entries.unshift({
+    id: Date.now(),
+    person,
+    event,
+    amount,
+    date: date || new Date().toISOString().slice(0,10)
+  });
+
+  save();
+  document.getElementById("person").value = "";
+  document.getElementById("event").value = "";
+  document.getElementById("amount").value = "";
+  document.getElementById("date").value = "";
+  render();
+}
+
+function removeEntry(id) {
+  if (!confirm("இந்த பதிவை நீக்கவா?")) return;
+  entries = entries.filter(item => item.id !== id);
+  save();
+  render();
+}
+
+function render() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const filtered = entries.filter(item =>
+    item.person.toLowerCase().includes(search)
+  );
+
+  const total = entries.reduce((sum,item) => sum + item.amount, 0);
+  document.getElementById("total").textContent =
+    "₹" + total.toLocaleString("en-IN");
+  document.getElementById("count").textContent =
+    "Entries: " + entries.length;
+
+  document.getElementById("records").innerHTML = filtered.map(item => `
+    <div class="entry">
+      <b>${escapeHTML(item.person)}</b><br>
+      ${escapeHTML(item.event || "")}<br>
+      ₹${item.amount.toLocaleString("en-IN")} · ${escapeHTML(item.date)}
+      <button class="delete" onclick="removeEntry(${item.id})">Delete / நீக்கு</button>
+    </div>
+  `).join("") || "பதிவுகள் இல்லை / No records";
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
