@@ -1,124 +1,50 @@
-
-<!DOCTYPE html>
-<html lang="ta">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Easy Moi</title>
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><title>Easy Moi V2.0</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#172554}
-h2{text-align:center;color:#075985}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #ddd}
-input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{background:#0284c7;color:white;border:0;font-weight:bold}
-.delete{background:#dc2626;padding:7px}
-.total{font-size:22px;font-weight:bold;color:#15803d}
-.entry{border-bottom:1px solid #ddd;padding:10px 0}
-</style>
-</head>
-<body>
-
-<h2>Easy Moi / எளிய மொய்</h2>
-
-<div class="card">
-  <div>மொத்த வரவு / Total Collection</div>
-  <div class="total" id="total">₹0</div>
-  <div id="count">Entries: 0</div>
-</div>
-
-<div class="card">
-  <h3>புதிய பதிவு / New Entry</h3>
-  <input id="person" placeholder="பெயர் / Name">
-  <input id="event" placeholder="நிகழ்ச்சி / Event">
-  <input id="amount" type="number" min="1" placeholder="தொகை / Amount ₹">
-  <input id="date" type="date">
-  <button onclick="addEntry()">சேமி / Save Entry</button>
-</div>
-
-<div class="card">
-  <h3>பதிவுகள் / Records</h3>
-  <input id="search" placeholder="பெயரை தேடு / Search name" oninput="render()">
-  <div id="records"></div>
-</div>
-
+:root{--bg:#eef2f7;--card:#fff;--ink:#172554;--muted:#64748b;--blue:#0284c7;--line:#dbe3ee;--green:#15803d;--red:#dc2626}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:14px;max-width:900px;margin:auto}body.dark{--bg:#0b1220;--card:#172033;--ink:#e5edf9;--muted:#a6b4c8;--line:#334155}
+h2{text-align:center;color:var(--blue);margin:10px 0}h3{margin:4px 0 10px}.sub{text-align:center;color:var(--muted);font-size:12px}.card{background:var(--card);padding:14px;border-radius:14px;margin:12px 0;box-shadow:0 2px 8px #0001}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:var(--bg);padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;color:var(--green);margin-top:5px}
+input,select,button{box-sizing:border-box;width:100%;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:9px;font-size:15px;background:var(--card);color:var(--ink)}button{background:var(--blue);color:white;border:0;font-weight:bold}button.secondary{background:#475569}button.danger{background:var(--red)}button.small{width:auto;padding:7px 10px;font-size:12px;margin:3px}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.entry{border-bottom:1px solid var(--line);padding:10px 0}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.pill{display:inline-block;background:#e0f2fe;color:#075985;border-radius:20px;padding:3px 8px;font-size:11px}.actions{display:flex;flex-wrap:wrap;gap:4px}.actions button{flex:0 0 auto}.notice{font-size:12px;color:var(--muted)}#lockScreen{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;align-items:center;justify-content:center;padding:20px}#lockBox{width:100%;max-width:360px;background:var(--card);padding:22px;border-radius:16px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{body{background:white;color:black}.no-print,button,input,select{display:none!important}.card{box-shadow:none;border:1px solid #ddd}}
+</style></head><body>
+<div id="lockScreen" class="hidden"><div id="lockBox"><h2>Easy Moi 🔒</h2><p id="lockMsg">PIN உள்ளிடவும்</p><input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button onclick="unlock()">திறக்கவும் / Unlock</button><button id="setupPinBtn" class="secondary" onclick="setupPin()">PIN அமைக்கவும் / Set PIN</button></div></div>
+<h2>Easy Moi / எளிய மொய்</h2><div class="sub">OFFLINE MOI MANAGER · VERSION 2.0</div>
+<div class="card"><div class="grid"><div class="stat">மொத்த வரவு<b id="total">₹0</b></div><div class="stat">மொத்த பதிவுகள்<b id="count">0</b></div><div class="stat">இந்த மாதம்<b id="monthTotal">₹0</b></div><div class="stat">இந்த ஆண்டு<b id="yearTotal">₹0</b></div></div></div>
+<div class="card no-print"><h3>புதிய பதிவு / Add or Edit Entry</h3><input id="editId" type="hidden"><input id="person" placeholder="பெயர் / Name"><input id="phone" type="tel" placeholder="Phone number (optional)"><input id="address" placeholder="முகவரி / Address (optional)"><input id="event" list="eventList" placeholder="நிகழ்ச்சி / Function name"><datalist id="eventList"></datalist><input id="amount" type="number" min="1" step="0.01" placeholder="தொகை / Amount ₹"><input id="date" type="date"><select id="mode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select><input id="notes" placeholder="குறிப்பு / Notes (optional)"><button onclick="saveEntry()">சேமி / Save Entry</button><button class="secondary" onclick="resetForm()">Clear Form</button><div id="duplicateMsg" class="notice"></div></div>
+<div class="card no-print"><h3>தேடல் & Filter / Search & Filter</h3><input id="search" placeholder="பெயர் / phone / event தேடு" oninput="render()"><div class="row"><select id="eventFilter" onchange="render()"><option value="">அனைத்து நிகழ்ச்சிகள்</option></select><select id="modeFilter" onchange="render()"><option value="">All payment modes</option><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div><div class="row"><input id="fromDate" type="date" onchange="render()"><input id="toDate" type="date" onchange="render()"></div></div>
+<div class="card"><h3>பதிவுகள் / Records</h3><div id="records"></div></div>
+<div class="card"><h3>நபர் வரலாறு / Person History</h3><input id="personSearch" placeholder="நபர் பெயர் உள்ளிடவும்" oninput="personHistory()"><div id="history"></div></div>
+<div class="card"><h3>நிகழ்ச்சி கணக்கு / Function-wise Accounts</h3><div id="eventSummary"></div></div>
+<div class="card"><h3>அறிக்கைகள் / Reports</h3><div id="reports"></div><button class="secondary no-print" onclick="exportCSV()">Excel / CSV Export</button></div>
+<div class="card no-print"><h3>Backup & Restore</h3><div class="row"><button onclick="backup()">Backup JSON</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore Backup</button><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div><button class="secondary" onclick="toggleDark()">Dark / Light Mode</button><button class="secondary" onclick="changePin()">Change PIN</button><button class="danger" onclick="removePin()">Remove PIN</button><p class="notice">Backup file-ஐ பாதுகாப்பான இடத்தில் வைத்துக்கொள்ளவும். PIN என்பது basic app lock மட்டுமே; மிக ரகசியத் தகவல்களுக்கு பாதுகாப்பான vault அல்ல.</p></div>
+<div class="sub">Your data stays on this device unless you export or share it.</div>
 <script>
-let entries = [];
-
-try {
-  entries = JSON.parse(localStorage.getItem("easyMoiEntries") || "[]");
-  if (!Array.isArray(entries)) entries = [];
-} catch(e) {
-  entries = [];
-}
-
-function save() {
-  localStorage.setItem("easyMoiEntries", JSON.stringify(entries));
-}
-
-function addEntry() {
-  const person = document.getElementById("person").value.trim();
-  const event = document.getElementById("event").value.trim();
-  const amount = Number(document.getElementById("amount").value);
-  const date = document.getElementById("date").value;
-
-  if (!person || !amount || amount <= 0) {
-    alert("பெயர் மற்றும் சரியான தொகையை உள்ளிடவும்");
-    return;
-  }
-
-  entries.unshift({
-    id: Date.now(),
-    person,
-    event,
-    amount,
-    date: date || new Date().toISOString().slice(0,10)
-  });
-
-  save();
-  document.getElementById("person").value = "";
-  document.getElementById("event").value = "";
-  document.getElementById("amount").value = "";
-  document.getElementById("date").value = "";
-  render();
-}
-
-function removeEntry(id) {
-  if (!confirm("இந்த பதிவை நீக்கவா?")) return;
-  entries = entries.filter(item => item.id !== id);
-  save();
-  render();
-}
-
-function render() {
-  const search = document.getElementById("search").value.toLowerCase();
-  const filtered = entries.filter(item =>
-    item.person.toLowerCase().includes(search)
-  );
-
-  const total = entries.reduce((sum,item) => sum + item.amount, 0);
-  document.getElementById("total").textContent =
-    "₹" + total.toLocaleString("en-IN");
-  document.getElementById("count").textContent =
-    "Entries: " + entries.length;
-
-  document.getElementById("records").innerHTML = filtered.map(item => `
-    <div class="entry">
-      <b>${escapeHTML(item.person)}</b><br>
-      ${escapeHTML(item.event || "")}<br>
-      ₹${item.amount.toLocaleString("en-IN")} · ${escapeHTML(item.date)}
-      <button class="delete" onclick="removeEntry(${item.id})">Delete / நீக்கு</button>
-    </div>
-  `).join("") || "பதிவுகள் இல்லை / No records";
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
-  })[c]);
-}
-
-render();
-</script>
-</body>
-</html>
+const KEY='easyMoiEntries', PINKEY='easyMoiPinHash', THEMEKEY='easyMoiDark';
+let entries=[];try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');entries=Array.isArray(v)?v:[]}catch(e){entries=[]}
+entries=entries.map((x,i)=>({id:x.id??Date.now()+i,person:String(x.person||''),event:String(x.event||''),amount:Number(x.amount)||0,date:x.date||'',phone:x.phone||'',address:x.address||'',mode:x.mode||'Cash',notes:x.notes||''}));
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function el(id){return document.getElementById(id)}function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function isoToday(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function resetForm(){['editId','person','phone','address','event','amount','date','notes'].forEach(k=>el(k).value='');el('mode').value='Cash';el('duplicateMsg').textContent=''}
+function saveEntry(){const person=el('person').value.trim(),amount=Number(el('amount').value);if(!person||!Number.isFinite(amount)||amount<=0){alert('பெயர் மற்றும் சரியான தொகையை உள்ளிடவும்');return}const id=el('editId').value;const item={id:id?Number(id):Date.now(),person,phone:el('phone').value.trim(),address:el('address').value.trim(),event:el('event').value.trim(),amount,date:el('date').value||isoToday(),mode:el('mode').value,notes:el('notes').value.trim()};const duplicate=entries.some(x=>x.id!==item.id&&x.person.toLowerCase()===person.toLowerCase()&&x.event.toLowerCase()===item.event.toLowerCase()&&x.amount===amount&&x.date===item.date);if(duplicate&&!confirm('இதே விவரத்தில் பதிவு உள்ளது. மீண்டும் சேமிக்கவா?'))return;if(id){const i=entries.findIndex(x=>x.id===Number(id));if(i>=0)entries[i]=item}else entries.unshift(item);save();resetForm();render();alert('பதிவு சேமிக்கப்பட்டது')}
+function editEntry(id){const x=entries.find(a=>a.id===id);if(!x)return;el('editId').value=x.id;el('person').value=x.person;el('phone').value=x.phone;el('address').value=x.address;el('event').value=x.event;el('amount').value=x.amount;el('date').value=x.date;el('mode').value=x.mode;el('notes').value=x.notes;window.scrollTo(0,0)}
+function deleteEntry(id){if(!confirm('இந்த பதிவை நீக்கவா?'))return;entries=entries.filter(x=>x.id!==id);save();render()}
+function receipt(id){const x=entries.find(a=>a.id===id);if(!x)return;const html='<h2>Easy Moi Receipt</h2><hr><p><b>Name:</b> '+esc(x.person)+'</p><p><b>Event:</b> '+esc(x.event)+'</p><p><b>Amount:</b> '+money(x.amount)+'</p><p><b>Date:</b> '+esc(x.date)+'</p><p><b>Payment:</b> '+esc(x.mode)+'</p><p>Thank you!</p>';if(window.AndroidPrint&&window.AndroidPrint.printHtml){window.AndroidPrint.printHtml('<html><head><meta charset="utf-8"></head><body>'+html+'</body></html>')}else{const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();w.print()}else alert('Print வசதி கிடைக்கவில்லை')}}
+function shareReceipt(id){const x=entries.find(a=>a.id===id);if(!x)return;const msg='Easy Moi Receipt\nName: '+x.person+'\nEvent: '+x.event+'\nAmount: '+money(x.amount)+'\nDate: '+x.date+'\nPayment: '+x.mode+'\nThank you!';location.href='https://wa.me/?text='+encodeURIComponent(msg)}
+function render(){const q=el('search').value.toLowerCase(),ev=el('eventFilter').value,mode=el('modeFilter').value,from=el('fromDate').value,to=el('toDate').value;const filtered=entries.filter(x=>(x.person+' '+x.phone+' '+x.event+' '+x.notes).toLowerCase().includes(q)&&(!ev||x.event===ev)&&(!mode||x.mode===mode)&&(!from||x.date>=from)&&(!to||x.date<=to));const total=entries.reduce((s,x)=>s+x.amount,0),now=isoToday(),month=now.slice(0,7),year=now.slice(0,4);el('total').textContent=money(total);el('count').textContent=entries.length;el('monthTotal').textContent=money(entries.filter(x=>x.date.startsWith(month)).reduce((s,x)=>s+x.amount,0));el('yearTotal').textContent=money(entries.filter(x=>x.date.startsWith(year)).reduce((s,x)=>s+x.amount,0));const events=[...new Set(entries.map(x=>x.event).filter(Boolean))].sort();el('eventList').innerHTML=events.map(x=>'<option value="'+esc(x)+'">').join('');const old=el('eventFilter').value;el('eventFilter').innerHTML='<option value="">அனைத்து நிகழ்ச்சிகள்</option>'+events.map(x=>'<option>'+esc(x)+'</option>').join('');el('eventFilter').value=events.includes(old)?old:'';el('records').innerHTML=filtered.map(x=>'<div class="entry"><b>'+esc(x.person)+'</b> <span class="pill">'+esc(x.mode)+'</span><br>'+esc(x.event)+' · '+esc(x.date)+'<br><b>'+money(x.amount)+'</b><div class="muted">'+esc(x.phone)+' '+esc(x.notes)+'</div><div class="actions no-print"><button class="small secondary" onclick="editEntry('+x.id+')">Edit</button><button class="small" onclick="receipt('+x.id+')">PDF / Print</button><button class="small" onclick="shareReceipt('+x.id+')">WhatsApp</button><button class="small danger" onclick="deleteEntry('+x.id+')">Delete</button></div></div>').join('')||'பதிவுகள் இல்லை';el('eventSummary').innerHTML=events.map(e=>'<div class="entry"><b>'+esc(e)+'</b> · '+entries.filter(x=>x.event===e).length+' பதிவுகள் · <b>'+money(entries.filter(x=>x.event===e).reduce((s,x)=>s+x.amount,0))+'</b></div>').join('')||'நிகழ்ச்சிகள் இல்லை';const months={};entries.forEach(x=>{const k=(x.date||'').slice(0,7)||'Unknown';months[k]=(months[k]||0)+x.amount});el('reports').innerHTML=Object.keys(months).sort().reverse().map(k=>'<div class="entry">'+esc(k)+' · '+money(months[k])+'</div>').join('')||'அறிக்கை இல்லை';personHistory()}
+function personHistory(){const q=el('personSearch').value.toLowerCase();if(!q){el('history').innerHTML='பெயரை உள்ளிடவும்';return}const a=entries.filter(x=>x.person.toLowerCase().includes(q));el('history').innerHTML=a.map(x=>'<div class="entry">'+esc(x.person)+' · '+esc(x.event)+' · '+esc(x.date)+' · <b>'+money(x.amount)+'</b></div>').join('')||'பதிவு இல்லை'}
+function backup(){const blob=new Blob([JSON.stringify({app:'EasyMoi',version:2,entries},null,2)],{type:'application/json'});download(blob,'EasyMoi_Backup_'+isoToday()+'.json')}
+function restoreBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),a=Array.isArray(d)?d:d.entries;if(!Array.isArray(a))throw Error();if(!confirm('Backup entries-ஐ தற்போதைய பதிவுகளுடன் இணைக்கவா?'))return;const map=new Map(entries.map(x=>[String(x.id),x]));a.forEach(x=>{if(x&&x.person&&Number(x.amount)>0)map.set(String(x.id??Date.now()+Math.random()),{...x,amount:Number(x.amount)})});entries=[...map.values()].sort((a,b)=>Number(b.id)-Number(a.id));save();render();alert('Restore முடிந்தது')}catch(err){alert('Backup file சரியான format இல்லை')}};r.readAsText(f);e.target.value=''}
+function exportCSV(){const rows=[['Name','Phone','Address','Event','Amount','Date','Payment Mode','Notes'],...entries.map(x=>[x.person,x.phone,x.address,x.event,x.amount,x.date,x.mode,x.notes])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'EasyMoi_Export.csv')}
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem(THEMEKEY,document.body.classList.contains('dark')?'1':'0')}
+if(localStorage.getItem(THEMEKEY)==='1')document.body.classList.add('dark');
+function pinHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return String(h>>>0)}
+function setupPin(){const p=el('pinInput').value;if(!/^\d{4,8}$/.test(p)){alert('4 முதல் 8 இலக்க PIN உள்ளிடவும்');return}localStorage.setItem(PINKEY,pinHash(p));el('lockScreen').classList.add('hidden');el('pinInput').value=''}
+function unlock(){if(pinHash(el('pinInput').value)===localStorage.getItem(PINKEY)){el('lockScreen').classList.add('hidden');el('pinInput').value=''}else alert('தவறான PIN')}
+function changePin(){el('lockScreen').classList.remove('hidden');el('lockMsg').textContent='புதிய PIN அமைக்கவும்';el('setupPinBtn').classList.remove('hidden');}
+function removePin(){if(!confirm('PIN lock நீக்கவா?'))return;localStorage.removeItem(PINKEY);el('lockScreen').classList.add('hidden')}
+if(localStorage.getItem(PINKEY)){el('lockScreen').classList.remove('hidden');el('setupPinBtn').classList.add('hidden')}else{el('setupPinBtn').classList.remove('hidden')}
+render();save();
+</script></body></html>
